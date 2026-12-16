@@ -31,7 +31,7 @@ dependencies {
 
 jib {
     from {
-        image = "eclipse-temurin:25-jre"
+        image = "eclipse-temurin:27-jre"
     }
 
     to {
@@ -40,6 +40,5 @@ jib {
 
     container {
         mainClass = "dev.freya02.doxxy.backend.BackendApplicationKt"
-        jvmFlags = listOf("-XX:+UseCompactObjectHeaders")
     }
 }

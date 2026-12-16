@@ -64,7 +64,7 @@ tasks.withType<Test> {
 
 jib {
     from {
-        image = "docker://doxxy-bot-eclipse-temurin:25-jre"
+        image = "docker://doxxy-bot-eclipse-temurin:27-jre"
     }
 
     to {
@@ -73,6 +73,6 @@ jib {
 
     container {
         mainClass = "dev.freya02.doxxy.bot.Main"
-        jvmFlags = listOf("-XX:+UseCompactObjectHeaders")
+        jvmFlags = listOf("-XX:+EnableDynamicAgentLoading", "--enable-native-access=ALL-UNNAMED")
     }
 }
