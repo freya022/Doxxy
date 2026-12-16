@@ -22,8 +22,11 @@ class Exit {
             event.reactSuccess().mapToResult().await()
 
             event.jda.shutdown()
-            event.jda.awaitShutdown(15.seconds)
+            if (!event.jda.awaitShutdown(15.seconds)) {
+                logger.warn { "Shutdown did not complete in 15 seconds" }
+            }
         } catch (e: Exception) {
+            logger.catching(e)
             exitProcess(2)
         } finally {
             exitProcess(0)

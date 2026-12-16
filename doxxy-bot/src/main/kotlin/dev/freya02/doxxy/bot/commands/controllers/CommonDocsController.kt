@@ -75,7 +75,6 @@ class CommonDocsController(
                         iconUrl = when (docIndex.sourceType) {
                             DocSourceType.JAVA -> "https://assets.stickpng.com/images/58480979cef1014c0b5e4901.png"
                             DocSourceType.JDA -> "https://cdn.discordapp.com/icons/125227483518861312/8be466a3cdafc8591fcec4cdbb0eefc0.webp?size=128"
-                            else -> null
                         }
                     }
                 }

@@ -35,7 +35,6 @@ class JitpackPrService(
         LibraryType.JDA -> jdaPullRequestCache.retrievePullRequests()[pullNumber]
         LibraryType.JDA_KTX -> jdaKtxPullRequestCache.retrievePullRequests()[pullNumber]
         LibraryType.LAVA_PLAYER -> lavaPlayerPullRequestCache.retrievePullRequests()[pullNumber]
-        else -> throw IllegalArgumentException()
     }
 
     suspend fun getPullRequests(libraryType: LibraryType): Collection<PullRequest> = when (libraryType) {
@@ -43,7 +42,6 @@ class JitpackPrService(
         LibraryType.JDA -> jdaPullRequestCache.retrievePullRequests().values
         LibraryType.JDA_KTX -> jdaKtxPullRequestCache.retrievePullRequests().values
         LibraryType.LAVA_PLAYER -> lavaPlayerPullRequestCache.retrievePullRequests().values
-        else -> throw IllegalArgumentException()
     }
 
     suspend fun updatePr(
