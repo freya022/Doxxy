@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.bundles.slf4j)
+    implementation(libs.kotlinLogging)
 
     implementation(libs.okhttp)
 

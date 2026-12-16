@@ -15,6 +15,7 @@ dependencies {
 
     implementation(libs.bundles.slf4j)
     implementation(libs.logback.classic)
+    implementation(libs.kotlinLogging)
 
     implementation(libs.jda) {
         exclude(module = "opus-java")

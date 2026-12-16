@@ -12,6 +12,10 @@ plugins {
 dependencies {
     implementation(projects.doxxy.doxxyCommons)
 
+    implementation(libs.bundles.slf4j)
+    implementation(libs.logback.classic)
+    implementation(libs.kotlinLogging)
+
     runtimeOnly(libs.postgresql)
     implementation(libs.flyway.core)
     runtimeOnly(libs.flyway.database.postgresql)
