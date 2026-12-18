@@ -51,6 +51,12 @@ class GithubClient(
         return withPagination(perPage, "https://api.github.com/repos/$owner/$repo/branches", fetch = HttpResponse::body)
     }
 
+    suspend fun getBranch(owner: String, repo: String, branch: String): Branch {
+        return client
+            .get("https://api.github.com/repos/$owner/$repo/branches/$branch")
+            .body()
+    }
+
     fun getCommits(owner: String, repo: String, sha: String = DEFAULT_BRANCH, perPage: Int = 30): Flow<Commits.Commit> {
         return withPagination(
             perPage,

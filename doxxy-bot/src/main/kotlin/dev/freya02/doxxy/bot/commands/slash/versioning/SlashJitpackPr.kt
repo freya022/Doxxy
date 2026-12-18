@@ -143,11 +143,11 @@ class SlashJitpackPr(
         additionalDetails: AdditionalPullRequestDetails,
         updating: Boolean,
     ) {
-        (val pullRequest = updatedPR, val commitComparisons, val reverseCommitComparisons) = additionalDetails
+        val (pullRequest = updatedPR, commitComparisons, latestBaseHash) = additionalDetails
 
         val behindText = when (commitComparisons.behindBy) {
             0 -> "behind"
-            else -> "[behind](${reverseCommitComparisons.permalinkUrl})"
+            else -> "[behind](${GithubLinks.compare(pullRequest.head, pullRequest.base.ownerName, latestBaseHash)})"
         }
         val branchStatus = "${AppEmojis.changesPush.formatted} ${commitComparisons.aheadBy} commits ahead, ${AppEmojis.changesUpdate.formatted} ${commitComparisons.behindBy} commits $behindText"
 
@@ -216,10 +216,7 @@ class SlashJitpackPr(
             onSuccess = { branch ->
                 val message = createPrMessage(
                     event, pullRequest, branch,
-                    additionalDetails.copy(
-                        commitComparisons = additionalDetails.commitComparisons.copy(behindBy = 0),
-                        reverseCommitComparisons = additionalDetails.reverseCommitComparisons.copy(aheadBy = 0)
-                    )
+                    additionalDetails.copy(commitComparisons = additionalDetails.commitComparisons.copy(behindBy = 0))
                 )
 
                 // Sometimes funny people delete the /jitpack message before the update has finished

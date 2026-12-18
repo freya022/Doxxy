@@ -12,6 +12,7 @@ import dev.freya02.doxxy.github.client.data.CommitComparisons
 import dev.freya02.doxxy.github.client.data.PullRequest
 import dev.freya02.doxxy.github.client.data.Tag
 import dev.freya02.doxxy.github.client.hasReleaseByTag
+import dev.freya02.doxxy.github.client.utils.CommitHash
 import io.github.freya022.botcommands.api.core.service.annotations.BService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Deferred
@@ -109,14 +110,11 @@ class JitpackPrService(
                     .toUpdatedCommitComparisons()
             }
 
-            val reverseCommitComparisons = async {
-                val base = pullRequest.base.label
-                val head = pullRequest.head.label
-
-                client.compareCommits(libraryType.githubOwnerName, libraryType.githubRepoName, head, base)
+            val latestBaseHash = async {
+                client.getBranch(libraryType.githubOwnerName, libraryType.githubRepoName, pullRequest.base.branchName).commit.sha
             }
 
-            AdditionalPullRequestDetails(updatedPR.await(), closestTag.await(), commitComparisons.await(), reverseCommitComparisons.await())
+            AdditionalPullRequestDetails(updatedPR.await(), closestTag.await(), commitComparisons.await(), latestBaseHash.await())
         }
 
         onUpdate(initialDetails)
@@ -137,7 +135,7 @@ class JitpackPrService(
         val updatedPR: PullRequest,
         val closestTag: Tag?,
         val commitComparisons: UpdatedCommitComparisons,
-        val reverseCommitComparisons: CommitComparisons,
+        val latestBaseHash: CommitHash,
     )
 
     data class UpdatedCommitComparisons(
