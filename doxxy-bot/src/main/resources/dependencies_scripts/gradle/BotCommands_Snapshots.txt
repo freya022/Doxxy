@@ -10,7 +10,7 @@ repositories {
         }
 
         filter {
-            includeVersionByRegex("""{{escaped_group_id}}""", ".+", "[a-f0-9]{40}-SNAPSHOT")
+            includeVersionByRegex("{{escaped_quoted_group_id}}", ".+", "[a-f0-9]{40}-SNAPSHOT")
         }
     }
 }

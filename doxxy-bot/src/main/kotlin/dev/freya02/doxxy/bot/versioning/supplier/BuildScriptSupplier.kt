@@ -61,9 +61,14 @@ interface BuildScriptSupplier {
         override fun formatBCJitpack(
             buildToolType: BuildToolType,
             latestBotCommands: ArtifactInfo
-        ): String = readResource("/dependencies_scripts/${buildToolType.folderName}/BotCommands_Snapshots.txt")
-            .replaceGAV(latestBotCommands)
-            .replaceToken("escaped_group_id", Regex.escape(latestBotCommands.groupId))
+        ): String {
+            val quotedGroupId = Regex.escape(latestBotCommands.groupId)
+
+            return readResource("/dependencies_scripts/${buildToolType.folderName}/BotCommands_Snapshots.txt")
+                .replaceGAV(latestBotCommands)
+                .replaceToken("quoted_group_id", quotedGroupId)
+                .replaceToken("escaped_quoted_group_id", quotedGroupId.replace("""\""", """\\"""))
+        }
 
         override fun formatJDA(buildToolType: BuildToolType, version: ArtifactInfo): String =
             readResource("/dependencies_scripts/${buildToolType.folderName}/JDA.txt")
