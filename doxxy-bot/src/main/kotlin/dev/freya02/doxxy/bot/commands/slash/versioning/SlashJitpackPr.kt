@@ -104,7 +104,9 @@ class SlashJitpackPr(
                     }
                 }
 
-                text("-# *Remember to remove your existing dependency before adding this*")
+                text("-# Remember to remove your existing dependency before adding this")
+
+                separator()
 
                 if (additionalDetails != null) {
                     displayAdditionalDetails(targetBranch, additionalDetails, updating)
