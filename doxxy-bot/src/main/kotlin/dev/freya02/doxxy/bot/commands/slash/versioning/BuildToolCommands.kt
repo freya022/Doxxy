@@ -11,6 +11,7 @@ import dev.freya02.doxxy.bot.versioning.supplier.BuildScriptSupplier
 import dev.freya02.doxxy.bot.versioning.supplier.BuildToolType
 import dev.freya02.doxxy.bot.versioning.supplier.GradleFlavor
 import dev.freya02.doxxy.bot.versioning.supplier.UnsupportedDependencyException
+import dev.freya02.jda.emojis.unicode.Emojis
 import io.github.freya022.botcommands.api.annotations.CommandMarker
 import io.github.freya022.botcommands.api.commands.annotations.Command
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandManager
@@ -18,10 +19,8 @@ import io.github.freya022.botcommands.api.commands.application.provider.GuildApp
 import io.github.freya022.botcommands.api.commands.application.slash.GuildSlashEvent
 import io.github.freya022.botcommands.api.commands.application.slash.builder.TopLevelSlashCommandBuilder
 import io.github.freya022.botcommands.api.components.Buttons
-import io.github.freya022.botcommands.api.core.utils.asUnicodeEmoji
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.dv8tion.jda.api.utils.FileUpload
-import net.fellbaum.jemoji.Emojis
 import kotlin.time.Duration.Companion.days
 
 @Command
@@ -70,7 +69,7 @@ class BuildToolCommands(private val versions: Versions, private val buttons: But
                     if (scriptType == ScriptType.FULL) {
                         components += buttons.secondary(
                             label = "Logback config",
-                            emoji = Emojis.SCROLL.asUnicodeEmoji()
+                            emoji = Emojis.SCROLL
                         ).ephemeral {
                             timeout(1.days)
                             bindTo(slashLogback::onLogbackRequest)

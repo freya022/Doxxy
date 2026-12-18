@@ -17,13 +17,13 @@ import dev.freya02.doxxy.bot.docs.index.DocSuggestion
 import dev.freya02.doxxy.bot.examples.ExampleAPI
 import dev.freya02.doxxy.bot.utils.joinLengthyString
 import dev.freya02.doxxy.docs.sections.SeeAlso.TargetType
+import dev.freya02.jda.emojis.unicode.Emojis
 import io.github.freya022.botcommands.api.components.Buttons
 import io.github.freya022.botcommands.api.components.SelectMenus
 import io.github.freya022.botcommands.api.components.builder.bindWith
 import io.github.freya022.botcommands.api.components.data.InteractionConstraints
 import io.github.freya022.botcommands.api.components.utils.ButtonContent
 import io.github.freya022.botcommands.api.core.service.annotations.BService
-import io.github.freya022.botcommands.api.core.utils.asUnicodeEmoji
 import io.github.freya022.botcommands.api.pagination.Paginators
 import io.github.freya022.botcommands.api.pagination.menu.buttonized.ButtonMenu
 import io.github.freya022.botcommands.api.pagination.menu.buttonized.ButtonMenuBuilder
@@ -38,7 +38,6 @@ import net.dv8tion.jda.api.interactions.InteractionHook
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder
 import net.dv8tion.jda.api.utils.messages.MessageCreateData
 import net.dv8tion.jda.api.utils.messages.MessageCreateRequest
-import net.fellbaum.jemoji.Emojis
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
@@ -128,7 +127,7 @@ class CommonDocsController(
         addComponents(ActionRow {
             components += selectMenus.stringSelectMenu().persistent {
                 placeholder = "Examples"
-                options += examples.map { SelectOption(it.title, it.title, emoji = Emojis.TEST_TUBE.asUnicodeEmoji()) }
+                options += examples.map { SelectOption(it.title, it.title, emoji = Emojis.TEST_TUBE) }
 
                 bindTo(CommonDocsHandlers.EXAMPLE_SELECT_LISTENER_NAME)
                 timeout(14.days)
@@ -180,7 +179,7 @@ class CommonDocsController(
                         continue
                     }
 
-                    addOption(reference.text, optionValue, Emojis.CLIPBOARD.asUnicodeEmoji())
+                    addOption(reference.text, optionValue, Emojis.CLIPBOARD)
                 }
             }
         })
