@@ -15,6 +15,28 @@ dependencyResolutionManagement {
                 includeModule("com.github.freya022", "remark-java")
             }
         }
+
+        exclusiveContent {
+            forRepository {
+                maven("https://jitpack.io")
+            }
+
+            filter {
+                includeModule("io.github.freya022", "JDA")
+            }
+        }
+
+        exclusiveContent {
+            forRepository {
+                maven("https://repo.freya02.dev/snapshots") {
+                    mavenContent { snapshotsOnly() }
+                }
+            }
+
+            filter {
+                includeVersionByRegex("""\Qio.github.freya022\E""", ".+", "[a-f0-9]{40}-SNAPSHOT")
+            }
+        }
     }
 }
 
