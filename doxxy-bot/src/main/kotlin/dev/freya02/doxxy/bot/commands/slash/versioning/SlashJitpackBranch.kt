@@ -84,7 +84,9 @@ class SlashJitpackBranch(
 
         event.reply_(useComponentsV2 = true) {
             container {
-                text("### [Dependencies for ${libraryType.displayString} @ branch '$branchName'](${branch.toUrl(libraryType)})")
+                section(accessory = buttons.messageDelete(event.user)) {
+                    text("### [Dependencies for ${libraryType.displayString} @ branch '$branchName'](${branch.toUrl(libraryType)})")
+                }
 
                 collapsible {
                     item("Gradle (Kotlin)") {
@@ -99,10 +101,6 @@ class SlashJitpackBranch(
                 }
 
                 text("-# *Remember to remove your existing dependency before adding this*")
-            }
-
-            actionRow {
-                components += buttons.messageDelete(event.user)
             }
         }.queue()
     }

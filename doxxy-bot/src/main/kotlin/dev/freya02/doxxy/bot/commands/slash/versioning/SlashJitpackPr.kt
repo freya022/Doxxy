@@ -1,6 +1,8 @@
 package dev.freya02.doxxy.bot.commands.slash.versioning
 
 import dev.freya02.botcommands.jda.ktx.components.InlineContainer
+import dev.freya02.botcommands.jda.ktx.components.InlineOverflowMenuGroup
+import dev.freya02.botcommands.jda.ktx.components.OverflowMenu
 import dev.freya02.botcommands.jda.ktx.messages.*
 import dev.freya02.botcommands.jda.ktx.requests.queueIgnoring
 import dev.freya02.doxxy.bot.commands.slash.DeleteButtonListener.Companion.messageDelete
@@ -20,8 +22,11 @@ import dev.freya02.jda.emojis.unicode.Emojis
 import io.github.freya022.botcommands.api.commands.application.slash.GuildSlashEvent
 import io.github.freya022.botcommands.api.commands.application.slash.autocomplete.annotations.AutocompleteHandler
 import io.github.freya022.botcommands.api.components.Buttons
+import io.github.freya022.botcommands.api.components.MenuActionItems
 import io.github.freya022.botcommands.api.components.event.ButtonEvent
 import io.github.freya022.botcommands.api.core.annotations.Handler
+import net.dv8tion.jda.api.components.menu.MenuActionItem
+import net.dv8tion.jda.api.entities.emoji.Emoji
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent
 import net.dv8tion.jda.api.interactions.Interaction
 import net.dv8tion.jda.api.interactions.commands.Command.Choice
@@ -33,6 +38,7 @@ import kotlin.time.Duration.Companion.hours
 @Handler
 class SlashJitpackPr(
     private val buttons: Buttons,
+    private val menuActionItems: MenuActionItems,
     private val jitpackPrService: JitpackPrService,
 ) {
 
@@ -77,7 +83,16 @@ class SlashJitpackPr(
 
         return MessageCreate(useComponentsV2 = true) {
             container {
-                text("### [Dependencies for ${libraryType.displayString}: ${pullRequest.title} (#${pullRequest.number})](${pullRequest.pullUrl})")
+                section(
+                    accessory = OverflowMenu {
+                        group {
+                            linkItem("https://jda.wiki/using-jda/using-new-features/", "How?", Emojis.FACE_WITH_MONOCLE, "Wiki instructions")
+                            components += menuActionItems.messageDelete(allowedUser = interaction.user)
+                        }
+                    }
+                ) {
+                    text("### [Dependencies for ${libraryType.displayString}: ${pullRequest.title} (#${pullRequest.number})](${pullRequest.pullUrl})")
+                }
 
                 collapsible {
                     item("Gradle (Kotlin)") {
@@ -98,12 +113,6 @@ class SlashJitpackPr(
                 } else {
                     text("-# *Loading pull request details...*")
                 }
-            }
-
-            actionRow {
-                linkButton("https://jda.wiki/using-jda/using-new-features/", "How? (Wiki)", Emojis.FACE_WITH_MONOCLE)
-
-                components += buttons.messageDelete(interaction.user)
             }
         }
     }
@@ -245,4 +254,12 @@ class SlashJitpackPr(
     companion object {
         const val PR_NUMBER_AUTOCOMPLETE_NAME = "SlashJitpack: prNumber"
     }
+}
+
+fun InlineOverflowMenuGroup.linkItem(url: String, label: String, emoji: Emoji? = null, description: String? = null, disabled: Boolean = false) {
+    var item = MenuActionItem.ofLink(url, label, emoji, description)
+    if (disabled) {
+        item = item.asDisabled()
+    }
+    components += item
 }
