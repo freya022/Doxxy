@@ -15,7 +15,6 @@ import dev.freya02.doxxy.bot.versioning.jitpack.JitpackPrService.AdditionalPullR
 import dev.freya02.doxxy.bot.versioning.jitpack.pullupdater.UpdatedBranch
 import dev.freya02.doxxy.bot.versioning.supplier.BuildScriptSupplier
 import dev.freya02.doxxy.bot.versioning.supplier.BuildToolType
-import dev.freya02.doxxy.github.client.data.Branch
 import dev.freya02.doxxy.github.client.data.PullRequest
 import dev.freya02.doxxy.github.client.utils.GithubLinks
 import dev.freya02.jda.emojis.unicode.Emojis
@@ -241,7 +240,7 @@ class SlashJitpackPr(
         sha.hash
     )
 
-    private fun Branch.toUpdatedBranch(): UpdatedBranch = UpdatedBranch(ownerName, repoName, branchName, latestCommitSha)
+    private fun PullRequest.Branch.toUpdatedBranch(): UpdatedBranch = UpdatedBranch(ownerName, repoName, branchName, latestCommitSha)
 
     companion object {
         const val PR_NUMBER_AUTOCOMPLETE_NAME = "SlashJitpack: prNumber"

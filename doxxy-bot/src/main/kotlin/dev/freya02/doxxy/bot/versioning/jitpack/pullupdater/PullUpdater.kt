@@ -4,7 +4,6 @@ import dev.freya02.doxxy.bot.config.Config
 import dev.freya02.doxxy.bot.versioning.LibraryType
 import dev.freya02.doxxy.common.Directories
 import dev.freya02.doxxy.github.client.GithubClient
-import dev.freya02.doxxy.github.client.data.Branch
 import dev.freya02.doxxy.github.client.data.PullRequest
 import dev.freya02.doxxy.github.client.utils.CommitHash
 import io.github.freya022.botcommands.api.core.service.annotations.BService
@@ -193,7 +192,7 @@ class PullUpdater(
         }
     }
 
-    private fun Branch.toForkedBranchName() = "${user.login}/$branchName"
+    private fun PullRequest.Branch.toForkedBranchName() = "${user.login}/$branchName"
 
     private suspend fun runProcess(workingDirectory: Path, vararg command: String): String = withContext(Dispatchers.IO) {
         val process = ProcessBuilder(command.asList())
