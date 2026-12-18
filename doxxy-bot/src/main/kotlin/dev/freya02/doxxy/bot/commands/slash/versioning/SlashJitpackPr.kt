@@ -17,6 +17,7 @@ import dev.freya02.doxxy.bot.versioning.supplier.BuildScriptSupplier
 import dev.freya02.doxxy.bot.versioning.supplier.BuildToolType
 import dev.freya02.doxxy.github.client.data.Branch
 import dev.freya02.doxxy.github.client.data.PullRequest
+import dev.freya02.doxxy.github.client.utils.GithubLinks
 import dev.freya02.jda.emojis.unicode.Emojis
 import io.github.freya022.botcommands.api.commands.application.slash.GuildSlashEvent
 import io.github.freya022.botcommands.api.commands.application.slash.autocomplete.annotations.AutocompleteHandler
@@ -91,6 +92,26 @@ class SlashJitpackPr(
                 ) {
                     text("### [Dependencies for ${libraryType.displayString}: ${pullRequest.title} (#${pullRequest.number})](${pullRequest.pullUrl})")
                 }
+
+                if (additionalDetails != null) {
+                    val (closestTag, updatedPR) = additionalDetails
+
+                    if (closestTag != null) {
+                        val releaseUrl = GithubLinks.release(libraryType.githubOwnerName, libraryType.githubRepoName, closestTag.name)
+                        if (closestTag.commit.sha == updatedPR.base.sha) {
+                            text("-# This PR is based on [${closestTag.name}]($releaseUrl).")
+                        } else {
+                            val baseCommitUrl = GithubLinks.commit(libraryType.githubOwnerName, libraryType.githubRepoName, updatedPR.base.sha)
+                            text("-# This PR is based on a development version of [${closestTag.name}]($releaseUrl) ([base commit]($baseCommitUrl))")
+                        }
+                    } else {
+                        // No text
+                    }
+                } else {
+                    text("-# *Loading pull request details...*")
+                }
+
+                separator(isDivider = false)
 
                 collapsible {
                     item("Gradle (Kotlin)") {

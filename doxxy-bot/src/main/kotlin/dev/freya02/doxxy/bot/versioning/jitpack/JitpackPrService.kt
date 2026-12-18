@@ -10,11 +10,18 @@ import dev.freya02.doxxy.bot.versioning.jitpack.pullupdater.UpdatedBranch
 import dev.freya02.doxxy.github.client.GithubClient
 import dev.freya02.doxxy.github.client.data.CommitComparisons
 import dev.freya02.doxxy.github.client.data.PullRequest
+import dev.freya02.doxxy.github.client.data.Tag
+import dev.freya02.doxxy.github.client.hasReleaseByTag
 import io.github.freya022.botcommands.api.core.service.annotations.BService
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.groupBy
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.take
 import kotlin.time.Duration.Companion.seconds
 
 private val logger = KotlinLogging.logger { }
@@ -71,6 +78,25 @@ class JitpackPrService(
 
     suspend fun fetchAdditionalPRDetails(libraryType: LibraryType, pullRequest: PullRequest, onUpdate: suspend (AdditionalPullRequestDetails) -> Unit) {
         val initialDetails = coroutineScope {
+            val closestTag: Deferred<Tag?> = async {
+                val tags = client.getAllTags(libraryType.githubOwnerName, libraryType.githubRepoName, perPage = 100).groupBy { it.commit.sha }
+
+                client.getCommits(libraryType.githubOwnerName, libraryType.githubRepoName, pullRequest.base.sha.hash, perPage = 100)
+                    // Read 3 pages at most
+                    .take(300)
+                    // Return commit tag if found
+                    .mapNotNull { commit ->
+                        val commitTags = tags[commit.sha] ?: return@mapNotNull null
+
+                        // Take first tag that has a release associated to it
+                        commitTags.firstOrNull { commitTag ->
+                            client.hasReleaseByTag(libraryType.githubOwnerName, libraryType.githubRepoName, commitTag.name)
+                        }
+                    }
+                    // But only the closest one
+                    .firstOrNull()
+            }
+
             val updatedPR = async {
                 client.getPullRequest(libraryType.githubOwnerName, libraryType.githubRepoName, pullRequest.number)
             }
@@ -90,7 +116,7 @@ class JitpackPrService(
                 client.compareCommits(libraryType.githubOwnerName, libraryType.githubRepoName, head, base)
             }
 
-            AdditionalPullRequestDetails(updatedPR.await(), commitComparisons.await(), reverseCommitComparisons.await())
+            AdditionalPullRequestDetails(updatedPR.await(), closestTag.await(), commitComparisons.await(), reverseCommitComparisons.await())
         }
 
         onUpdate(initialDetails)
@@ -109,6 +135,7 @@ class JitpackPrService(
 
     data class AdditionalPullRequestDetails(
         val updatedPR: PullRequest,
+        val closestTag: Tag?,
         val commitComparisons: UpdatedCommitComparisons,
         val reverseCommitComparisons: CommitComparisons,
     )

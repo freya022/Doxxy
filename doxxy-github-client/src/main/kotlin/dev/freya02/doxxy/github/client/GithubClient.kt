@@ -41,6 +41,12 @@ class GithubClient(
             .body()
     }
 
+    suspend fun getReleaseByTagOrNull(owner: String, repo: String, tagName: String): Release? {
+        return client
+            .get("https://api.github.com/repos/$owner/$repo/releases/tags/$tagName")
+            .body()
+    }
+
     fun getBranches(owner: String, repo: String, perPage: Int = 30): Flow<Branches.Branch> {
         return withPagination(perPage, "https://api.github.com/repos/$owner/$repo/branches", fetch = HttpResponse::body)
     }
@@ -127,4 +133,8 @@ class GithubClient(
 
         const val DEFAULT_BRANCH = "default_branch"
     }
+}
+
+suspend fun GithubClient.hasReleaseByTag(owner: String, repo: String, tagName: String): Boolean {
+    return getReleaseByTagOrNull(owner, repo, tagName) != null
 }
