@@ -16,7 +16,6 @@ import dev.freya02.doxxy.bot.versioning.jitpack.pullupdater.UpdatedBranch
 import dev.freya02.doxxy.bot.versioning.supplier.BuildScriptSupplier
 import dev.freya02.doxxy.bot.versioning.supplier.BuildToolType
 import dev.freya02.doxxy.github.client.data.Branch
-import dev.freya02.doxxy.github.client.data.CommitComparisons
 import dev.freya02.doxxy.github.client.data.PullRequest
 import dev.freya02.jda.emojis.unicode.Emojis
 import io.github.freya022.botcommands.api.commands.application.slash.GuildSlashEvent
@@ -31,7 +30,6 @@ import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInterac
 import net.dv8tion.jda.api.interactions.Interaction
 import net.dv8tion.jda.api.interactions.commands.Command.Choice
 import net.dv8tion.jda.api.requests.ErrorResponse
-import net.dv8tion.jda.api.utils.TimeFormat
 import net.dv8tion.jda.api.utils.messages.MessageCreateData
 import kotlin.time.Duration.Companion.hours
 
@@ -152,35 +150,6 @@ class SlashJitpackPr(
             }
         } else {
             text(branchStatus)
-        }
-
-        displayMissingCommits(reverseCommitComparisons)
-    }
-
-    private fun InlineContainer.displayMissingCommits(reverseCommitComparisons: CommitComparisons) {
-        if (reverseCommitComparisons.aheadBy == 0) return
-
-        fun CommitComparisons.Commit.asText(): String {
-            return "[`${sha.asSha7}`](${htmlUrl}) ${commit.message.lineSequence().first()} (${TimeFormat.RELATIVE.format(commit.committer.date)})"
-        }
-
-        text {
-            // If the base branch is ahead (PR is missing updates)
-            content = when (reverseCommitComparisons.aheadBy) {
-                1 -> reverseCommitComparisons.commits[0].asText()
-
-                2 -> """
-                    |${reverseCommitComparisons.commits[0].asText()}
-                    |${reverseCommitComparisons.commits[1].asText()}
-                """.trimMargin()
-
-                // > 2
-                else -> """
-                    |${reverseCommitComparisons.commits.first().asText()}
-                    |...
-                    |${reverseCommitComparisons.commits.last().asText()}
-                """.trimMargin()
-            }
         }
     }
 

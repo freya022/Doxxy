@@ -5,6 +5,8 @@ import dev.freya02.doxxy.github.client.utils.CommitHash
 import kotlinx.serialization.Serializable
 import java.time.Instant
 
+// TODO we only use the permalink url now,
+//  replace it with a computed URL and remove corresponding request
 @Serializable
 data class CommitComparisons(
     val permalinkUrl: String,
