@@ -10,7 +10,6 @@ import io.ktor.client.statement.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 
@@ -19,7 +18,6 @@ class GithubClient(
     token: String?,
 ) {
 
-    @OptIn(ExperimentalSerializationApi::class)
     private val client = defaultClient.config {
         defaultRequest {
             headers {
