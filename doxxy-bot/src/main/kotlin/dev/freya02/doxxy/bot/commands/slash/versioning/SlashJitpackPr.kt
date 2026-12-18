@@ -36,11 +36,11 @@ class SlashJitpackPr(
     private val jitpackPrService: JitpackPrService,
 ) {
 
-    suspend fun onSlashJitpackPR(event: GuildSlashEvent, libraryType: LibraryType, buildToolType: BuildToolType, pullNumber: Int) {
+    suspend fun onSlashJitpackPR(event: GuildSlashEvent, libraryType: LibraryType, pullNumber: Int) {
         val pullRequest = jitpackPrService.getPullRequest(libraryType, pullNumber)
             ?: return event.reply_("Unknown Pull Request", ephemeral = true).queue()
 
-        context(libraryType, buildToolType) {
+        context(libraryType) {
             val message = createPrMessage(event, pullRequest, pullRequest.branch.toUpdatedBranch(), additionalDetails = null)
 
             event.reply(message).queue()
@@ -54,7 +54,7 @@ class SlashJitpackPr(
         }
     }
 
-    context(libraryType: LibraryType, buildToolType: BuildToolType)
+    context(libraryType: LibraryType)
     private suspend fun createPrMessage(
         interaction: Interaction,
         pullRequest: PullRequest,
@@ -62,24 +62,35 @@ class SlashJitpackPr(
         additionalDetails: AdditionalPullRequestDetails?,
         updating: Boolean = false,
     ): MessageCreateData {
-        val dependencyStr: String = when (libraryType) {
-            LibraryType.BOT_COMMANDS -> BuildScriptSupplier.Dependencies.formatBCJitpack(
-                buildToolType,
-                targetBranch.toSnapshotArtifact()
-            )
-            LibraryType.JDA, LibraryType.JDA_KTX, LibraryType.LAVA_PLAYER -> BuildScriptSupplier.Dependencies.formatJitpack(
-                buildToolType,
-                targetBranch.toJitpackArtifact()
-            )
+        fun getDependencyStr(buildToolType: BuildToolType): String {
+            return when (libraryType) {
+                LibraryType.BOT_COMMANDS -> BuildScriptSupplier.Dependencies.formatBCJitpack(
+                    buildToolType,
+                    targetBranch.toSnapshotArtifact()
+                )
+                LibraryType.JDA, LibraryType.JDA_KTX, LibraryType.LAVA_PLAYER -> BuildScriptSupplier.Dependencies.formatJitpack(
+                    buildToolType,
+                    targetBranch.toJitpackArtifact()
+                )
+            }
         }
 
         return MessageCreate(useComponentsV2 = true) {
             container {
-                text("### [${buildToolType.humanName} dependencies for ${libraryType.displayString}: ${pullRequest.title} (#${pullRequest.number})](${pullRequest.pullUrl})")
-                text(when (buildToolType) {
-                    BuildToolType.MAVEN -> "```xml\n$dependencyStr```"
-                    BuildToolType.GRADLE, BuildToolType.GRADLE_KTS -> "```gradle\n$dependencyStr```"
-                })
+                text("### [Dependencies for ${libraryType.displayString}: ${pullRequest.title} (#${pullRequest.number})](${pullRequest.pullUrl})")
+
+                collapsible {
+                    item("Gradle (Kotlin)") {
+                        text("```kt\n${getDependencyStr(BuildToolType.GRADLE_KTS)}```")
+                    }
+                    item("Gradle (Groovy)") {
+                        text("```gradle\n${getDependencyStr(BuildToolType.GRADLE)}```")
+                    }
+                    item("Maven") {
+                        text("```xml\n${getDependencyStr(BuildToolType.MAVEN)}```")
+                    }
+                }
+
                 text("-# *Remember to remove your existing dependency before adding this*")
 
                 if (additionalDetails != null) {
@@ -97,7 +108,7 @@ class SlashJitpackPr(
         }
     }
 
-    context(libraryType: LibraryType, _: BuildToolType)
+    context(libraryType: LibraryType)
     private suspend fun InlineContainer.displayAdditionalDetails(
         targetBranch: UpdatedBranch,
         additionalDetails: AdditionalPullRequestDetails,
@@ -172,7 +183,7 @@ class SlashJitpackPr(
         return jitpackPrService.getPullRequests(libraryType).toAutocompleteChoices(event)
     }
 
-    context(libraryType: LibraryType, buildToolType: BuildToolType)
+    context(libraryType: LibraryType)
     private suspend fun onUpdatePrClick(event: ButtonEvent, targetBranch: UpdatedBranch, additionalDetails: AdditionalPullRequestDetails) {
         val pullRequest = additionalDetails.updatedPR
 

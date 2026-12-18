@@ -55,10 +55,5 @@ class SlashJitpackCommandProvider : GuildApplicationCommandProvider {
                 )
             }
         }
-
-        option(declaredName = "buildToolType", optionName = "build_tool") {
-            description = "The build tool to generate the script for"
-            usePredefinedChoices = true
-        }
     }
 }

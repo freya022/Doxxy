@@ -55,39 +55,49 @@ class SlashJitpackBranch(
             }
     }
 
-    suspend fun onSlashJitpackBranch(event: GuildSlashEvent, libraryType: LibraryType, buildToolType: BuildToolType, branchName: String?) {
+    suspend fun onSlashJitpackBranch(event: GuildSlashEvent, libraryType: LibraryType, branchName: String?) {
         val branch = jitpackBranchService.getBranch(libraryType, branchName)
             ?: return event.reply_("Unknown branch '$branchName'", ephemeral = true).queue()
 
-        onSlashJitpackBranchImpl(event, libraryType, buildToolType, branch)
+        onSlashJitpackBranchImpl(event, libraryType, branch)
     }
 
     private suspend fun onSlashJitpackBranchImpl(
         event: GuildSlashEvent,
         libraryType: LibraryType,
-        buildToolType: BuildToolType,
         branch: Branches.Branch,
     ) {
         val branchName = branch.name
 
-        val dependencyStr = when (libraryType) {
-            LibraryType.JDA, LibraryType.JDA_KTX, LibraryType.LAVA_PLAYER -> BuildScriptSupplier.Dependencies.formatJitpack(
-                buildToolType,
-                branch.toJitpackArtifact(libraryType)
-            )
-            LibraryType.BOT_COMMANDS -> BuildScriptSupplier.Dependencies.formatBCJitpack(
-                buildToolType,
-                branch.toSnapshotArtifact(libraryType)
-            )
+        fun getDependencyStr(buildToolType: BuildToolType): String {
+            return when (libraryType) {
+                LibraryType.BOT_COMMANDS -> BuildScriptSupplier.Dependencies.formatBCJitpack(
+                    buildToolType,
+                    branch.toJitpackArtifact(libraryType)
+                )
+                LibraryType.JDA, LibraryType.JDA_KTX, LibraryType.LAVA_PLAYER -> BuildScriptSupplier.Dependencies.formatJitpack(
+                    buildToolType,
+                    branch.toSnapshotArtifact(libraryType)
+                )
+            }
         }
 
         event.reply_(useComponentsV2 = true) {
             container {
-                text("### [${buildToolType.humanName} dependencies for ${libraryType.displayString} @ branch '$branchName'](${branch.toUrl(libraryType)})")
-                text(when (buildToolType) {
-                    BuildToolType.MAVEN -> "```xml\n$dependencyStr```"
-                    BuildToolType.GRADLE, BuildToolType.GRADLE_KTS -> "```gradle\n$dependencyStr```"
-                })
+                text("### [Dependencies for ${libraryType.displayString} @ branch '$branchName'](${branch.toUrl(libraryType)})")
+
+                collapsible {
+                    item("Gradle (Kotlin)") {
+                        text("```kt\n${getDependencyStr(BuildToolType.GRADLE_KTS)}```")
+                    }
+                    item("Gradle (Groovy)") {
+                        text("```gradle\n${getDependencyStr(BuildToolType.GRADLE)}```")
+                    }
+                    item("Maven") {
+                        text("```xml\n${getDependencyStr(BuildToolType.MAVEN)}```")
+                    }
+                }
+
                 text("-# *Remember to remove your existing dependency before adding this*")
             }
 
