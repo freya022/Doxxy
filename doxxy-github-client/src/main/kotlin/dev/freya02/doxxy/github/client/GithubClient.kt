@@ -105,7 +105,7 @@ class GithubClient(
         customizer: HttpRequestBuilder.() -> Unit = {},
         fetch: suspend (HttpResponse) -> List<R>,
     ): Flow<R> = flow {
-        var page = 0
+        var page = 1
 
         while (true) {
             val items = fetch(client.get(url) {
