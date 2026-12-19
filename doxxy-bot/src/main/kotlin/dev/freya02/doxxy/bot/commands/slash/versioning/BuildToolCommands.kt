@@ -1,5 +1,6 @@
 package dev.freya02.doxxy.bot.commands.slash.versioning
 
+import dev.freya02.botcommands.jda.ktx.components.OverflowMenu
 import dev.freya02.botcommands.jda.ktx.messages.MessageCreate
 import dev.freya02.botcommands.jda.ktx.messages.reply_
 import dev.freya02.doxxy.bot.commands.slash.DeleteButtonListener.Companion.messageDelete
@@ -9,115 +10,134 @@ import dev.freya02.doxxy.bot.versioning.ScriptType
 import dev.freya02.doxxy.bot.versioning.Versions
 import dev.freya02.doxxy.bot.versioning.supplier.BuildScriptSupplier
 import dev.freya02.doxxy.bot.versioning.supplier.BuildToolType
-import dev.freya02.doxxy.bot.versioning.supplier.GradleFlavor
 import dev.freya02.doxxy.bot.versioning.supplier.UnsupportedDependencyException
 import dev.freya02.jda.emojis.unicode.Emojis
-import io.github.freya022.botcommands.api.annotations.CommandMarker
 import io.github.freya022.botcommands.api.commands.annotations.Command
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandManager
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandProvider
 import io.github.freya022.botcommands.api.commands.application.slash.GuildSlashEvent
 import io.github.freya022.botcommands.api.commands.application.slash.builder.TopLevelSlashCommandBuilder
-import io.github.freya022.botcommands.api.components.Buttons
+import io.github.freya022.botcommands.api.components.MenuActionItems
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.dv8tion.jda.api.utils.FileUpload
+import net.dv8tion.jda.api.components.overflowmenu.OverflowMenu
+import net.dv8tion.jda.api.interactions.Interaction
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback
 import kotlin.time.Duration.Companion.days
 
 @Command
-class BuildToolCommands(private val versions: Versions, private val buttons: Buttons, private val slashLogback: SlashLogback) : GuildApplicationCommandProvider {
+class BuildToolCommands(
+    private val versions: Versions,
+    private val menuActionItems: MenuActionItems,
+    private val slashLogback: SlashLogback,
+) : GuildApplicationCommandProvider {
     private val logger = KotlinLogging.logger { }
 
-    suspend fun onSlashBuildTool(
+    suspend fun onSlashMaven(
         event: GuildSlashEvent,
         scriptType: ScriptType,
-        buildToolType: BuildToolType,
         libraryType: LibraryType = LibraryType.getDefaultLibrary(event.guild)
     ) {
+        val buildToolType = BuildToolType.MAVEN
+        val script = getScriptOrReply(event, libraryType, buildToolType, scriptType) ?: return
+
+        val messageData = MessageCreate(useComponentsV2 = true) {
+            val header = when (scriptType) {
+                ScriptType.DEPENDENCIES -> "Dependencies for ${libraryType.displayString}"
+                ScriptType.FULL -> "Maven POM for ${libraryType.displayString}"
+            }
+
+            container {
+                section(accessory = getOverflowMenu(event)) {
+                    text("### $header")
+                }
+
+                text("```xml\n${script}```")
+            }
+        }
+
+        event.reply(messageData).queue()
+    }
+
+    suspend fun onSlashGradle(
+        event: GuildSlashEvent,
+        scriptType: ScriptType,
+        libraryType: LibraryType = LibraryType.getDefaultLibrary(event.guild)
+    ) {
+        val groovyScript = getScriptOrReply(event, libraryType, BuildToolType.GRADLE, scriptType) ?: return
+        val kotlinScript = getScriptOrReply(event, libraryType, BuildToolType.GRADLE_KTS, scriptType) ?: return
+
+        val messageData = MessageCreate(useComponentsV2 = true) {
+            val header = when (scriptType) {
+                ScriptType.DEPENDENCIES -> "Dependencies for ${libraryType.displayString}"
+                ScriptType.FULL -> "Build script for ${libraryType.displayString}"
+            }
+
+            container {
+                section(accessory = getOverflowMenu(event)) {
+                    text("### $header")
+                }
+
+                collapsible {
+                    item("Gradle (Kotlin)", expanded = true) {
+                        text("```kt\n${kotlinScript}```")
+                    }
+                    item("Gradle (Groovy)") {
+                        text("```gradle\n${groovyScript}```")
+                    }
+                }
+            }
+        }
+
+        event.reply(messageData).queue()
+    }
+
+    private fun getScriptOrReply(event: IReplyCallback, libraryType: LibraryType, buildToolType: BuildToolType, scriptType: ScriptType): String? {
         try {
-            val script = when (libraryType) {
-                LibraryType.BOT_COMMANDS -> BuildScriptSupplier.of(scriptType).formatBC(
-                    buildToolType,
-                    versions.jdaVersionFromBotCommands,
-                    versions.latestBotCommandsVersion
-                )
-                LibraryType.JDA -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestJDAVersion)
-                LibraryType.JDA_KTX -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestJDAKtxVersion)
-                LibraryType.LAVA_PLAYER -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestLavaPlayerVersion)
-            }
-
-            val messageData = MessageCreate {
-                when (scriptType) {
-                    ScriptType.DEPENDENCIES -> {
-                        embed {
-                            title = "${buildToolType.humanName} dependencies for ${libraryType.displayString}"
-
-                            description = "```${buildToolType.blockLang}\n$script```"
-                        }
-                    }
-                    ScriptType.FULL -> {
-                        if (buildToolType != BuildToolType.MAVEN) {
-                            content = "```${buildToolType.blockLang}\n$script```"
-                        } else {
-                            files += FileUpload.fromData(script.encodeToByteArray(), "${buildToolType.fileName}.${buildToolType.fileExtension}")
-                        }
-                    }
-                }
-
-                actionRow {
-                    components += buttons.messageDelete(event.user)
-
-                    if (scriptType == ScriptType.FULL) {
-                        components += buttons.secondary(
-                            label = "Logback config",
-                            emoji = Emojis.SCROLL
-                        ).ephemeral {
-                            timeout(1.days)
-                            bindTo(slashLogback::onLogbackRequest)
-                        }
-                    }
-                }
-            }
-
-            event.reply(messageData).queue()
+            return getScript(libraryType, buildToolType, scriptType)
         } catch (e: UnsupportedDependencyException) {
-            logger.debug { e.message }
+            logger.catching(e)
             event.reply_(
                 "The ${libraryType.displayString} ${buildToolType.humanName} ${scriptType.humanName.lowercase()} script isn't available yet.",
                 ephemeral = true
             ).queue()
+            return null
         }
     }
 
-    @CommandMarker
-    suspend fun onSlashGradle(
-        event: GuildSlashEvent,
-        scriptType: ScriptType,
-        flavor: GradleFlavor = GradleFlavor.KOTLIN,
-        libraryType: LibraryType = LibraryType.getDefaultLibrary(event.guild)
-    ) {
-        val buildToolType = when (flavor) {
-            GradleFlavor.KOTLIN -> BuildToolType.GRADLE_KTS
-            GradleFlavor.GROOVY -> BuildToolType.GRADLE
+    private fun getScript(libraryType: LibraryType, buildToolType: BuildToolType, scriptType: ScriptType): String = when (libraryType) {
+        LibraryType.BOT_COMMANDS -> BuildScriptSupplier.of(scriptType).formatBC(
+            buildToolType,
+            versions.jdaVersionFromBotCommands,
+            versions.latestBotCommandsVersion
+        )
+        LibraryType.JDA -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestJDAVersion)
+        LibraryType.JDA_KTX -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestJDAKtxVersion)
+        LibraryType.LAVA_PLAYER -> BuildScriptSupplier.of(scriptType).formatJDA(buildToolType, versions.latestLavaPlayerVersion)
+    }
+
+    private suspend fun getOverflowMenu(event: Interaction): OverflowMenu = OverflowMenu {
+        group {
+            components += menuActionItems.ofDefault(
+                label = "Logback config",
+                emoji = Emojis.SCROLL,
+                description = "Configure Logback for your project",
+            ).ephemeral {
+                timeout(1.days)
+                bindTo(slashLogback::onLogbackRequest)
+            }
+            components += menuActionItems.messageDelete(event.user)
         }
-        return onSlashBuildTool(event, scriptType, buildToolType, libraryType)
     }
 
     override fun declareGuildApplicationCommands(manager: GuildApplicationCommandManager) {
-        manager.slashCommand("maven", function = BuildToolCommands::onSlashBuildTool) {
+        manager.slashCommand("maven", function = BuildToolCommands::onSlashMaven) {
             description = "Shows the Maven dependencies for a library"
-
-            generatedOption("buildToolType") { BuildToolType.MAVEN }
 
             addCommonOptions(manager)
         }
 
         manager.slashCommand("gradle", function = BuildToolCommands::onSlashGradle) {
             description = "Shows the Gradle dependencies for a library"
-
-            option("flavor") {
-                description = "The language the gradle script should be in (default: Kotlin)"
-                usePredefinedChoices = true
-            }
 
             addCommonOptions(manager)
         }
