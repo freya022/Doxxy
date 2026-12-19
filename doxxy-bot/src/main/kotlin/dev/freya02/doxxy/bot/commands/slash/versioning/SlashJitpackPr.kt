@@ -149,7 +149,7 @@ class SlashJitpackPr(
             0 -> "behind"
             else -> "[behind](${GithubLinks.compare(pullRequest.head, pullRequest.base.ownerName, latestBaseHash)})"
         }
-        val branchStatus = "${AppEmojis.changesPush.formatted} ${commitComparisons.aheadBy} commits ahead, ${AppEmojis.changesUpdate.formatted} ${commitComparisons.behindBy} commits $behindText"
+        val branchStatus = "${AppEmojis.changesPush.formatted} ${commitComparisons.aheadBy} commits ahead, ${AppEmojis.changesUpdate.formatted} ${commitComparisons.behindBy} $behindText"
 
         if (jitpackPrService.canUsePullUpdate(libraryType)) {
             val updateButton = when {
