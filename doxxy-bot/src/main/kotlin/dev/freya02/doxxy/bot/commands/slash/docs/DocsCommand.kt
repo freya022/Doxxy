@@ -7,7 +7,6 @@ import dev.freya02.doxxy.bot.docs.DocIndexMap
 import dev.freya02.doxxy.bot.docs.DocSourceType
 import dev.freya02.doxxy.bot.docs.index.DocSuggestion
 import dev.freya02.doxxy.bot.docs.index.DocSuggestion.Companion.mapToSuggestions
-import io.github.freya022.botcommands.api.annotations.CommandMarker
 import io.github.freya022.botcommands.api.commands.annotations.Command
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandManager
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandProvider
@@ -39,7 +38,6 @@ class DocsCommand(private val docIndexMap: DocIndexMap, private val slashDocsCon
         }
     }
 
-    @CommandMarker
     suspend fun onSlashDocs(
         event: GuildSlashEvent,
         sourceType: DocSourceType,

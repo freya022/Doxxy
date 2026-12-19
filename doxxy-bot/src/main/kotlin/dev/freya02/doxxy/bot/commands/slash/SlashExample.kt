@@ -11,7 +11,6 @@ import dev.freya02.doxxy.bot.utils.Utils.letIf
 import dev.freya02.doxxy.bot.utils.github.PullRequestCache
 import dev.freya02.doxxy.bot.utils.github.toAutocompleteChoices
 import dev.freya02.doxxy.github.client.GithubClient
-import io.github.freya022.botcommands.api.annotations.CommandMarker
 import io.github.freya022.botcommands.api.commands.annotations.Command
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandManager
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandProvider
@@ -95,7 +94,6 @@ class SlashExample(
         PullRequestCache(githubClient, githubOwnerName = "freya022", githubRepoName = "doc-examples", baseBranchName = "master")
     }
 
-    @CommandMarker
     suspend fun onSlashExamplesUpdateFromPR(event: GuildSlashEvent, pullRequestNumber: Int?) {
         if (pullRequestNumber != null) {
             val pr = pullRequestCache.retrievePullRequests()[pullRequestNumber]

@@ -5,7 +5,6 @@ import dev.freya02.doxxy.bot.commands.controllers.CommonDocsController
 import dev.freya02.doxxy.bot.docs.DocIndexMap
 import dev.freya02.doxxy.bot.docs.DocResolveChain
 import dev.freya02.doxxy.bot.docs.DocSourceType
-import io.github.freya022.botcommands.api.annotations.CommandMarker
 import io.github.freya022.botcommands.api.commands.annotations.Command
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandManager
 import io.github.freya022.botcommands.api.commands.application.provider.GuildApplicationCommandProvider
@@ -36,7 +35,6 @@ class SlashResolve(private val docIndexMap: DocIndexMap, private val commonDocsC
         }
     }
 
-    @CommandMarker
     suspend fun onSlashResolve(
         event: GuildSlashEvent,
         sourceType: DocSourceType,
